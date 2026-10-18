@@ -13,7 +13,7 @@ CEconomySimulation::CEconomySimulation(Money initialCash)
 
 void CEconomySimulation::Initialize()
 {
-	const Money salary = 500;
+	constexpr Money salary = 500;
 
 	m_directorId = m_bank.OpenAccount();
 	m_fatherId = m_bank.OpenAccount();
@@ -30,7 +30,7 @@ void CEconomySimulation::Initialize()
 	m_director->GetWallet().Put(m_bank.GetCash());
 
 	// Часть кладём на счёт Директора — через кошелёк, чтобы инвариант держался.
-	const Money directorInitial = 4000;
+	constexpr Money directorInitial = 4000;
 	if (m_director->GetWallet().TryTake(directorInitial))
 	{
 		m_bank.DepositMoney(m_directorId, directorInitial);
@@ -177,7 +177,7 @@ void CEconomySimulation::PrintFinalReport() const
 	const Money bankCash = m_bank.GetCash();
 	const Money totalOnAccounts = m_bank.GetTotalMoney() - bankCash;
 
-	std::cout << "\nНаличные в банке: " << bankCash << "\n";
+	std::cout << "\nНаличные в обороте: " << bankCash << "\n";
 	std::cout << "Всего на счетах: " << totalOnAccounts << "\n";
 	std::cout << "Наличные у акторов: " << TotalWallets() << "\n";
 	std::cout << "Итого в системе (наличные + счета): "

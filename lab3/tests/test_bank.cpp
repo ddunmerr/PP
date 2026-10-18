@@ -2,6 +2,7 @@
 #include "EconomySimulation.h"
 #include "Wallet.h"
 
+#include <Windows.h>
 #include <cassert>
 #include <chrono>
 #include <iostream>
@@ -320,10 +321,133 @@ void TestSimulationInvariants()
 	std::cout << "TestSimulationInvariants OK\n";
 }
 
+void TestWithdrawErrors()
+{
+	Bank bank(1000);
+	const auto acc = bank.OpenAccount();
+	bank.DepositMoney(acc, 100);
+
+	// Отрицательная сумма — out_of_range.
+	bool thrown = false;
+	try
+	{
+		bank.WithdrawMoney(acc, -1);
+	}
+	catch (const std::out_of_range&)
+	{
+		thrown = true;
+	}
+	assert(thrown);
+
+	// Нет счёта — BankOperationError.
+	thrown = false;
+	try
+	{
+		bank.WithdrawMoney(999, 10);
+	}
+	catch (const BankOperationError&)
+	{
+		thrown = true;
+	}
+	assert(thrown);
+
+	// Состояние не изменилось.
+	assert(bank.GetCash() == 900);
+	assert(bank.GetAccountBalance(acc) == 100);
+	std::cout << "TestWithdrawErrors OK\n";
+}
+
+void TestTryErrors()
+{
+	Bank bank(1000);
+	const auto a = bank.OpenAccount();
+	const auto b = bank.OpenAccount();
+	bank.DepositMoney(a, 500);
+
+	// TryWithdrawMoney: отрицательная сумма.
+	bool thrown = false;
+	try
+	{
+		bank.TryWithdrawMoney(a, -1);
+	}
+	catch (const std::out_of_range&)
+	{
+		thrown = true;
+	}
+	assert(thrown);
+
+	// TryWithdrawMoney: нет счёта.
+	thrown = false;
+	try
+	{
+		bank.TryWithdrawMoney(999, 10);
+	}
+	catch (const BankOperationError&)
+	{
+		thrown = true;
+	}
+	assert(thrown);
+
+	// TrySendMoney: отрицательная сумма.
+	thrown = false;
+	try
+	{
+		bank.TrySendMoney(a, b, -1);
+	}
+	catch (const std::out_of_range&)
+	{
+		thrown = true;
+	}
+	assert(thrown);
+
+	// TrySendMoney: нет счёта.
+	thrown = false;
+	try
+	{
+		bank.TrySendMoney(a, 999, 10);
+	}
+	catch (const BankOperationError&)
+	{
+		thrown = true;
+	}
+	assert(thrown);
+
+	// TrySendMoney: не хватает — false, состояние не изменилось.
+	assert(!bank.TrySendMoney(a, b, 1000));
+	assert(bank.GetAccountBalance(a) == 500);
+	assert(bank.GetAccountBalance(b) == 0);
+	std::cout << "TestTryErrors OK\n";
+}
+
+void TestSendMoneyStateUnchanged()
+{
+	Bank bank(1000);
+	const auto a = bank.OpenAccount();
+	const auto b = bank.OpenAccount();
+	bank.DepositMoney(a, 100);
+
+	bool thrown = false;
+	try
+	{
+		bank.SendMoney(a, b, 200);
+	}
+	catch (const BankOperationError&)
+	{
+		thrown = true;
+	}
+	assert(thrown);
+	assert(bank.GetAccountBalance(a) == 100);
+	assert(bank.GetAccountBalance(b) == 0);
+	std::cout << "TestSendMoneyStateUnchanged OK\n";
+}
+
 } // namespace
 
 int main()
 {
+	SetConsoleOutputCP(CP_UTF8);
+	SetConsoleCP(CP_UTF8);
+
 	TestBankBasic();
 	TestBankErrors();
 	TestTryWithdraw();
@@ -336,6 +460,9 @@ int main()
 	TestOperationsCounter();
 	TestMultithreaded();
 	TestSimulationInvariants();
+	TestWithdrawErrors();
+	TestTryErrors();
+	TestSendMoneyStateUnchanged();
 	std::cout << "Все тесты пройдены.\n";
 	return 0;
 }

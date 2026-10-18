@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# usage: pip install pandas matplotlib
+         python plot.py results.csv
 """
 Строит T(N), S(N), E(N) из results.csv.
 Требует: pandas, matplotlib.
