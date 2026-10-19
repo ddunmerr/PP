@@ -57,7 +57,6 @@ std::vector<std::vector<Rect>> MakeWork(int width, int height, int threadCount)
 
 	for (int i = 0; i < threadCount; ++i)
 	{
-		// (k*h)/N … ((k+1)*h)/N — без потерь остатка, без наложений.
 		int y0 = (i * height) / threadCount;
 		int y1 = ((i + 1) * height) / threadCount;
 

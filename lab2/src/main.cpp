@@ -57,7 +57,7 @@ int main(int argc, char** argv)
 	{
 		if (!ParseInt(argv[4], 0, 1024, radius))
 		{
-			std::fprintf(stderr, "error: invalid [radius] '%s' (expected 0..1024)\n", argv[4]);
+			std::3(stderr, "error: invalid [radius] '%s' (expected 0..1024)\n", argv[4]);
 			return 1;
 		}
 	}
@@ -73,12 +73,11 @@ int main(int argc, char** argv)
 	Image dst = MakeEmpty(src.width, src.height);
 	auto work = MakeWork(src.width, src.height, threadCount);
 
-	// Замер: только обработка. Чтение и запись файла — вне замера.
 	const auto t0 = std::chrono::steady_clock::now();
 	{
 		std::vector<std::jthread> threads;
 		threads.reserve(threadCount);
-		for (int i = 0; k < threadCount; ++i)
+		for (int i = 0; i < threadCount; ++i)
 		{
 			threads.emplace_back(
 				Worker,
@@ -92,7 +91,6 @@ int main(int argc, char** argv)
 
 	const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(t1 - t0).count();
 
-	// Одна CSV-строка в stdout. Всё остальное — в stderr.
 	std::printf("%d,%d,%u,%lld\n",
 		threadCount,
 		radius,

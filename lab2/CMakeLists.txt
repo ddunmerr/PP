@@ -19,5 +19,4 @@ target_compile_options(blur PRIVATE
     $<$<CXX_COMPILER_ID:MSVC>:/O2 /W4>
 )
 
-# stb — header-only, реализацию включаем ровно в одном TU (image.cpp)
 target_include_directories(blur PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

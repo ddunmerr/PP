@@ -28,9 +28,9 @@ public:
     AccountId OpenAccount();
     Money CloseAccount(AccountId account);
 
-    void DepositMoney(AccountId account, Money amount);      // наличные -> счёт
-    void WithdrawMoney(AccountId account, Money amount);     // счёт -> наличные
-    bool TryWithdrawMoney(AccountId account, Money amount);  // false, если не хватает
+    void DepositMoney(AccountId account, Money amount); // наличные -> счет
+    void WithdrawMoney(AccountId account, Money amount); // счет -> наличные
+    bool TryWithdrawMoney(AccountId account, Money amount);
 
     void SendMoney(AccountId src, AccountId dst, Money amount);
     bool TrySendMoney(AccountId src, AccountId dst, Money amount);
@@ -41,16 +41,13 @@ public:
     unsigned long long GetOperationsCount() const;
 
 private:
-    // Внутренние методы без счётчика — вызываются из уже посчитанных операций.
     void DepositLocked(AccountId account, Money amount);
     void WithdrawLocked(AccountId account, Money amount);
     bool TryWithdrawLocked(AccountId account, Money amount);
 
     void ValidateAccountExists(AccountId account) const;
-    void ValidateNotNegative(Money amount, const std::string& paramName) const;
 
-    // mutable — чтобы захватывать мьютекс и увеличивать счётчик в const-методах.
-    mutable std::mutex m_mutex;
+    mutable std::mutex m_mutex; // mutable — чтобы захватывать мьютекс в const-методах
     Money m_cash;
     AccountId m_nextAccountId = 1;
     std::unordered_map<AccountId, Money> m_accounts;
