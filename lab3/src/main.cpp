@@ -19,7 +19,7 @@ namespace
     }
 } // namespace
 
-int main(int argc, char** argv)
+int main(const int argc, char** argv)
 {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
